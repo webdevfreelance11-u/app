@@ -1,0 +1,92 @@
+{
+  "platforms": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "icon": "youtube",
+      "tagStyle": "comma",
+      "defaultTagCount": 15,
+      "limits": { "title": 100, "description": 5000, "tagsCount": 15, "tagsChars": 500, "hashtagsMin": 0, "hashtagsMax": 5 },
+      "promptGuidance": "Write a search-friendly SEO title, a description whose first two lines contain the main keyword, a timestamp-free chapter-style structure, and plain comma-separated tags. Avoid keyword stuffing.",
+      "bestPractices": ["Front-load the main keyword", "First 150 characters are visible in search", "Use at most 15 tags and 500 total characters", "Add a clear subscribe CTA"],
+      "bannedExamples": ["#subscribe", "#like", "buy views", "free followers"]
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "icon": "tiktok",
+      "tagStyle": "hash",
+      "defaultTagCount": 8,
+      "limits": { "title": 150, "description": 2200, "tagsCount": 10, "tagsChars": 300, "hashtagsMin": 5, "hashtagsMax": 10 },
+      "promptGuidance": "Start with a short hook that stops the scroll, keep sentences punchy, use trending-style but relevant hashtags, and end with a light engagement prompt.",
+      "bestPractices": ["Hook in the first 2 seconds", "Short lines, emoji allowed", "5-10 relevant hashtags", "Never use banned or misleading tags"],
+      "bannedExamples": ["#fyp", "#foryoupage", "#likeforlike", "#followme"]
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "icon": "facebook",
+      "tagStyle": "inline",
+      "defaultTagCount": 3,
+      "limits": { "title": 100, "description": 500, "tagsCount": 5, "tagsChars": 120, "hashtagsMin": 1, "hashtagsMax": 3 },
+      "promptGuidance": "Write a warm, conversational caption that asks a question and invites comments. Use only 1-3 natural hashtags at the end.",
+      "bestPractices": ["Ask a question", "Conversational tone", "1-3 hashtags maximum", "Keep the first line short"],
+      "bannedExamples": ["#likeandshare", "#sharethis", "#giveaway"]
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "icon": "instagram",
+      "tagStyle": "hash",
+      "defaultTagCount": 12,
+      "limits": { "title": 100, "description": 2200, "tagsCount": 30, "tagsChars": 600, "hashtagsMin": 8, "hashtagsMax": 15 },
+      "promptGuidance": "Write a scroll-stopping first line, a short caption with line breaks, and a mix of broad, medium and niche hashtags. Add a soft CTA.",
+      "bestPractices": ["Hook in first line", "Line breaks for readability", "8-15 relevant hashtags", "Avoid repetitive or banned tags"],
+      "bannedExamples": ["#like4like", "#follow4follow", "#instagood", "#tagsforlikes"]
+    },
+    {
+      "id": "threads",
+      "name": "Threads",
+      "icon": "threads",
+      "tagStyle": "inline",
+      "defaultTagCount": 2,
+      "limits": { "title": 100, "description": 500, "tagsCount": 2, "tagsChars": 60, "hashtagsMin": 0, "hashtagsMax": 2 },
+      "promptGuidance": "Write a concise, authentic post under 500 characters. Use at most 2 hashtags, woven into the text rather than stacked.",
+      "bestPractices": ["Keep it short and genuine", "0-2 hashtags inline", "One clear idea per post", "Avoid hashtag walls"],
+      "bannedExamples": ["#fyp", "#viral", "#followback"]
+    },
+    {
+      "id": "x",
+      "name": "X (Twitter)",
+      "icon": "x",
+      "tagStyle": "inline",
+      "defaultTagCount": 2,
+      "limits": { "title": 100, "description": 280, "tagsCount": 3, "tagsChars": 60, "hashtagsMin": 1, "hashtagsMax": 3 },
+      "promptGuidance": "Write a single sharp post under 280 characters with 1-3 hashtags placed inside the sentence. No hashtag stacks at the end.",
+      "bestPractices": ["280 character hard limit", "1-3 hashtags inline", "Lead with the insight", "Include one CTA if it fits"],
+      "bannedExamples": ["#follow", "#f4f", "#trending"]
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "icon": "linkedin",
+      "tagStyle": "inline",
+      "defaultTagCount": 4,
+      "limits": { "title": 150, "description": 3000, "tagsCount": 5, "tagsChars": 160, "hashtagsMin": 3, "hashtagsMax": 5 },
+      "promptGuidance": "Write a professional post with a clear opening insight, short paragraphs, industry keywords and 3-5 relevant professional hashtags at the end.",
+      "bestPractices": ["Insight first", "Short paragraphs", "Industry keywords", "3-5 professional hashtags"],
+      "bannedExamples": ["#jobs", "#hiringnow", "#likeforlike"]
+    },
+    {
+      "id": "other",
+      "name": "Other platform",
+      "icon": "other",
+      "tagStyle": "hash",
+      "defaultTagCount": 6,
+      "limits": { "title": 120, "description": 1000, "tagsCount": 10, "tagsChars": 300, "hashtagsMin": 2, "hashtagsMax": 8 },
+      "promptGuidance": "Write a balanced, platform-neutral caption with a clear hook, 2-8 relevant hashtags and an optional CTA.",
+      "bestPractices": ["Neutral clear language", "2-8 hashtags", "Include a CTA", "Avoid spammy tags"],
+      "bannedExamples": ["#fyp", "#followme", "#viral"]
+    }
+  ]
+}

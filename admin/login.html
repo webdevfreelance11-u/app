@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login - Social Media SEO</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="login-page">
+    <section class="card login-card">
+      <h1>Admin Login</h1>
+      <p class="muted">Sign in with the admin credentials configured in the backend environment.</p>
+
+      <div id="login-alert" class="toast error hidden" style="position:static;width:auto;margin-bottom:1rem;"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="api-base-url">API Base URL</label>
+          <input id="api-base-url" name="apiBaseUrl" type="url" placeholder="http://localhost:4000/v1" autocomplete="off">
+          <div class="help">Stored in localStorage. Default: <code>http://localhost:4000/v1</code>.</div>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="username" placeholder="admin@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Password">
+        </div>
+        <button class="btn btn-primary" id="login-submit" type="submit" style="width:100%;">Sign in</button>
+      </form>
+
+      <div class="login-meta">
+        <div><strong>Endpoint:</strong> <code>POST /v1/admin/login</code></div>
+        <div><strong>Auth:</strong> JWT stored in localStorage for admin API calls.</div>
+        <div id="session-reason" class="hidden" style="margin-top:0.5rem;color:var(--warning);">Your session expired. Please sign in again.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('login-form');
+      const alertBox = document.getElementById('login-alert');
+      const submitBtn = document.getElementById('login-submit');
+      const apiInput = document.getElementById('api-base-url');
+      const reason = new URLSearchParams(window.location.search).get('reason');
+      const keys = window.ADMIN_CONFIG.STORAGE_KEYS;
+
+      const savedTheme = localStorage.getItem(keys.theme) || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      apiInput.value = window.ADMIN_CONFIG.getApiBaseUrl();
+      if (reason === 'session') document.getElementById('session-reason').classList.remove('hidden');
+
+      function showError(message) {
+        alertBox.textContent = message;
+        alertBox.classList.remove('hidden');
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        alertBox.classList.add('hidden');
+        const apiBaseUrl = apiInput.value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        if (!email || !password) {
+          showError('Email and password are required.');
+          return;
+        }
+        window.ADMIN_CONFIG.setApiBaseUrl(apiBaseUrl || window.ADMIN_CONFIG.DEFAULT_API_BASE_URL);
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+        try {
+          const res = await window.AdminAPI.login(email, password);
+          if (!res || !res.token) throw { message: 'Login response did not include a token.' };
+          window.AdminAPI.setAuth(res.token, res.expiresIn);
+          localStorage.setItem('smseo_admin_email', email);
+          window.location.href = 'index.html';
+        } catch (err) {
+          showError(err && err.message ? err.message : 'Login failed.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

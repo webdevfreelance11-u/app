@@ -1,0 +1,90 @@
+Build a mobile-first app called "Social media SEO" that generates tags, keywords, hashtags, and descriptions for social media posts. The user fills out a simple form and the app produces ready-to-copy content. No signup is required to use it.
+
+## Core Concept
+The user picks a platform, describes their content in a short form, and taps "Generate". The app returns optimized tags, keywords, and a description tailored to that platform. Accounts are optional and only used to sync purchases and settings.
+
+## Supported Platforms
+YouTube, TikTok, Facebook, Instagram, Threads, X (Twitter), LinkedIn, and other platforms (Pinterest, Reddit, Snapchat, Telegram, etc.). Each platform has its own rules and output style, and the system should be modular so new platforms can be added easily.
+
+## User Roles
+1. Guest (no login): use all generator features, settings, and see ads
+2. Registered User (optional): same as guest, plus purchase sync across devices and cloud-saved history
+3. Admin: manage platform templates, AI prompts, ads config, and announcements
+
+## Features
+
+### 1. Home / Generator Screen
+- Platform selector with icons (YouTube, TikTok, Facebook, Instagram, Threads, X, LinkedIn, Other)
+- Form fields:
+  - Content type (video, reel, short, image post, text post, article, story)
+  - Topic or title (required)
+  - Short description of the content (optional)
+  - Target audience (optional)
+  - Niche or category (dropdown: Education, Tech, Travel, Food, Fitness, Business, Entertainment, etc.)
+  - Language of the output
+  - Tone (professional, casual, funny, inspiring, persuasive)
+  - Main keyword (optional)
+  - Description length (short, medium, long)
+- "Generate" button
+- Banner ad at the bottom for non-premium users
+
+### 2. Generated Output
+Results are shown in separate cards, each with a one-tap Copy button and a "Copy All" option:
+- **Tags / Hashtags:** platform-appropriate count and format (for example, YouTube tags as comma-separated keywords, Instagram and TikTok as #hashtags, X limited to 1 to 3 hashtags, LinkedIn 3 to 5 professional hashtags)
+- **Keywords:** primary, secondary, and long-tail keywords for SEO
+- **Description or caption:** formatted to the platform's style and character limits, with an optional call to action
+- **Title suggestions** (3 to 5 options)
+- Character counter showing platform limits
+- "Regenerate" button, plus the ability to edit the result before copying
+
+### 3. Platform-Smart Logic
+- YouTube: SEO title, description with keywords, and tags (within the character limit)
+- TikTok and Instagram: trending-style hashtags, hooks, and short captions
+- Facebook: engaging captions with a light hashtag use
+- Threads and X: concise text that fits the character limits
+- LinkedIn: professional description with industry keywords
+- Always follow each platform's best practices and avoid spammy or banned hashtags
+
+### 4. Extra Tools (No Signup)
+- Local history of recent generations on the device
+- Favorites / saved sets
+- Hashtag mixer: combine high-reach, medium, and niche tags
+- Share the result to other apps
+
+### 5. Settings Page
+- **Theme:** Light mode, Dark mode, or System default
+- **Account / Login Info:**
+  - Guest: show Login / Sign Up buttons
+  - Logged-in user: show name, email, profile photo, change password, logout, and delete account
+- **Remove Ads (Paid):**
+  - A "Remove Ads" option with a one-time payment or monthly/yearly plan
+  - After successful payment, ads are hidden everywhere in the app
+  - The purchase is tied to the account and can be restored on other devices ("Restore Purchase" button)
+  - Guests who want to pay are asked to sign up or log in first so the purchase is not lost
+- **Generator Settings:** default platform, default language, default tone, number of tags
+- Other: clear history, clear cache, about, privacy policy, terms of use, contact support, rate app
+
+## Ads Logic
+- Free users see non-intrusive banner ads and an occasional interstitial ad after a generation (never while the user is filling the form)
+- Paid users see zero ads
+
+## Technical Requirements
+- Platforms: Android and iOS (Flutter or React Native), plus a simple web admin panel
+- AI backend: connect to an LLM API (such as the Claude API) through a secure server, with platform-specific prompt templates and structured JSON output; never put API keys inside the app
+- Rate limiting for guests (for example, a daily limit) to control API costs, with a higher limit for premium users
+- Local storage for history and favorites
+- Authentication (optional): email/password and Google login (Firebase Auth)
+- Payments: Google Play Billing / Apple In-App Purchase
+- Ads: Google AdMob, unity ads
+- Error handling: clear messages for network failures, empty fields, and limit reached
+
+## Design
+- Clean, minimal, form-first UI: pick platform, fill form, copy results
+- Smooth light and dark themes
+- Fast loading, with a loading animation while generating
+- Easy one-tap copy on every result
+
+Java and Kotlin build native Android apps
+
+## Deliverables
+Full app source code, backend API with prompt templates, admin panel, database structure, and setup instructions.

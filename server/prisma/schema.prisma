@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Billing plan. Values match the contract strings directly.
+enum Plan {
+  none
+  lifetime
+  monthly
+  yearly
+}
+
+/// Where an entitlement came from.
+enum EntitlementSource {
+  none
+  google_play
+  app_store
+  manual
+}
+
+/// Sign-in provider. Mapped to contract strings such as "google.com" in API responses.
+enum AuthProvider {
+  password
+  google
+  apple
+  anonymous
+}
+
+/// Store that issued a purchase.
+enum PurchaseProvider {
+  google_play
+  app_store
+  manual
+}
+
+model User {
+  id          String       @id @default(uuid()) @db.Uuid
+  firebaseUid String       @unique @map("firebase_uid")
+  email       String?      @map("email")
+  displayName String       @default("") @map("display_name")
+  photoURL    String       @default("") @map("photo_url")
+  provider    AuthProvider @default(password)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  entitlement Entitlement?
+  purchases   Purchase[]
+  generations Generation[]
+  usageEvents UsageEvent[]
+
+  @@index([email])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Entitlement {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @unique @map("user_id") @db.Uuid
+  active    Boolean           @default(false)
+  plan      Plan              @default(none)
+  expiresAt DateTime?         @map("expires_at")
+  source    EntitlementSource @default(none)
+  productId String?           @map("product_id")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([active, expiresAt])
+  @@map("entitlements")
+}
+
+model Purchase {
+  id                    String           @id @default(uuid()) @db.Uuid
+  userId                String           @map("user_id") @db.Uuid
+  provider              PurchaseProvider
+  productId             String           @map("product_id")
+  purchaseToken         String?          @map("purchase_token")
+  transactionId         String?          @map("transaction_id")
+  originalTransactionId String?          @map("original_transaction_id")
+  packageName           String?          @map("package_name")
+  plan                  Plan             @default(none)
+  expiresAt             DateTime?        @map("expires_at")
+  verifiedAt            DateTime         @default(now()) @map("verified_at")
+  createdAt             DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, purchaseToken])
+  @@unique([provider, transactionId])
+  @@index([userId, createdAt])
+  @@map("purchases")
+}
+
+/// Per-platform rules seeded from shared/platform-rules.json and editable by admins.
+model PlatformTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  platformId      String   @unique @map("platform_id")
+  name            String
+  icon            String
+  tagStyle        String   @map("tag_style")
+  defaultTagCount Int      @map("default_tag_count")
+  limits          Json
+  promptGuidance  String   @map("prompt_guidance")
+  bestPractices   Json     @map("best_practices")
+  bannedExamples  Json     @map("banned_examples")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([active])
+  @@map("platform_templates")
+}
+
+/// System/user prompt templates. platformId "global" is the fallback template.
+model PromptTemplate {
+  id           String   @id @default(uuid()) @db.Uuid
+  platformId   String   @map("platform_id")
+  systemPrompt String   @map("system_prompt")
+  userTemplate String   @map("user_template")
+  model        String?
+  temperature  Float    @default(0.7)
+  maxTokens    Int      @default(1600) @map("max_tokens")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([platformId])
+  @@index([active])
+  @@map("prompt_templates")
+}
+
+/// Single-row ads/config table. Also holds admin overrides for daily limits and banned tags.
+model AdsConfig {
+  id                             String   @id @default(uuid()) @db.Uuid
+  enabled                        Boolean  @default(true)
+  provider                       String   @default("admob")
+  bannerAndroid                  String   @default("") @map("banner_android")
+  bannerIos                      String   @default("") @map("banner_ios")
+  interstitialAndroid            String   @default("") @map("interstitial_android")
+  interstitialIos                String   @default("") @map("interstitial_ios")
+  interstitialEveryNGenerations  Int      @default(3) @map("interstitial_every_n_generations")
+  dailyLimits                    Json     @map("daily_limits")
+  customBannedTags               Json     @map("custom_banned_tags")
+  minAppVersion                  Json     @map("min_app_version")
+  createdAt                      DateTime @default(now()) @map("created_at")
+  updatedAt                      DateTime @updatedAt @map("updated_at")
+
+  @@map("ads_configs")
+}
+
+model Announcement {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String
+  body      String
+  url       String   @default("")
+  priority  Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([active, priority, createdAt])
+  @@map("announcements")
+}
+
+model Generation {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  identityKey String   @map("identity_key")
+  platform    String
+  input       Json
+  output      Json
+  meta        Json
+  source      String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usageEvents UsageEvent[]
+
+  @@index([userId, createdAt])
+  @@index([identityKey, createdAt])
+  @@map("generations")
+}
+
+model UsageEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  identityKey  String   @map("identity_key")
+  kind         String   @default("generate")
+  day          DateTime @map("day")
+  createdAt    DateTime @default(now()) @map("created_at")
+  userId       String?  @map("user_id") @db.Uuid
+  generationId String?  @map("generation_id") @db.Uuid
+  metadata     Json?
+
+  user       User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generation Generation? @relation(fields: [generationId], references: [id], onDelete: Cascade)
+
+  @@index([identityKey, day])
+  @@index([identityKey, createdAt])
+  @@index([userId, createdAt])
+  @@map("usage_events")
+}

@@ -1,0 +1,7 @@
+// Placeholder build settings for the iOS runner.
+// `flutter create --platforms=ios .` generates the real Xcode project and
+// wires the standard Debug/Release xcconfig files in ios/Flutter/.
+PRODUCT_BUNDLE_IDENTIFIER = com.example.socialmediaseo
+PRODUCT_NAME = Social media SEO
+CURRENT_PROJECT_VERSION = 1
+MARKETING_VERSION = 1.0.0
