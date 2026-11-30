@@ -57,7 +57,7 @@ Because this repository intentionally ships source only:
   8.11.1, generates `gradlew` + `gradle-wrapper.jar`, then runs `assembleDebug assembleRelease bundleRelease`.
 - **iOS:** installs Flutter, runs `flutter create --platforms=ios .` once to generate the missing
   Xcode project/storyboards, runs `pod install`, builds the simulator target with
-  `--profile --simulator --no-codesign` (Flutter does not support release mode for simulators), then zips
+  `--debug --simulator --no-codesign` (Flutter simulators support only debug builds), then zips
   `Runner.app` into an unsigned IPA.
 
 ## Signing and distribution

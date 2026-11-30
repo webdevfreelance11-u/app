@@ -145,7 +145,7 @@ jobs:
         working-directory: ios_app
         run: |
           API_URL="${API_BASE_URL:-https://api.example.com/v1}"
-          flutter build ios --profile --simulator --no-codesign --dart-define="API_BASE_URL=$API_URL"
+          flutter build ios --debug --simulator --no-codesign --dart-define="API_BASE_URL=$API_URL"
 
       - name: Package unsigned IPA
         working-directory: ios_app
