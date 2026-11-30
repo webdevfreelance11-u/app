@@ -7,6 +7,7 @@ import 'package:social_media_seo_ios/core/theme.dart';
 import 'package:social_media_seo_ios/models/config_response.dart';
 import 'package:social_media_seo_ios/state/history_controller.dart';
 import 'package:social_media_seo_ios/state/providers.dart';
+import 'package:social_media_seo_ios/state/settings_controller.dart';
 import 'package:social_media_seo_ios/widgets/dropdown_field.dart';
 import 'package:social_media_seo_ios/widgets/section_header.dart';
 

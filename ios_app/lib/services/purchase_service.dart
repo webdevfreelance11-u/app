@@ -139,7 +139,7 @@ class PurchaseService {
       productId: purchase.productID,
       purchaseToken: token,
       packageName: _packageName,
-      transactionId: purchase.purchaseID,
+      transactionId: purchase.purchaseID ?? token,
       receipt: token,
     );
   }

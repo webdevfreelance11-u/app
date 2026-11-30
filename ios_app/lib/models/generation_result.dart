@@ -155,7 +155,7 @@ class GenerationOutput extends Equatable {
         titles: <String>[],
         tags: <String>[],
         hashtags: <String>[],
-        keywords: KeywordGroups.empty(),
+        keywords: KeywordGroups.empty,
         description: '',
         hook: '',
         cta: '',

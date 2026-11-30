@@ -11,6 +11,7 @@ import 'package:social_media_seo_ios/services/ads_service.dart';
 import 'package:social_media_seo_ios/services/api_service.dart';
 import 'package:social_media_seo_ios/services/connectivity_service.dart';
 import 'package:social_media_seo_ios/state/providers.dart';
+import 'package:social_media_seo_ios/state/settings_controller.dart';
 
 /// Required fields per CONTRACT.md, validated locally before any network call.
 String? validateGenerationInput(GenerationInput input, ConfigResponse config) {

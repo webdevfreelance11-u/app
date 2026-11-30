@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_media_seo_ios/core/constants.dart';
@@ -5,6 +6,7 @@ import 'package:social_media_seo_ios/core/logger.dart';
 import 'package:social_media_seo_ios/core/router.dart';
 import 'package:social_media_seo_ios/core/theme.dart';
 import 'package:social_media_seo_ios/state/providers.dart';
+import 'package:social_media_seo_ios/state/settings_controller.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});

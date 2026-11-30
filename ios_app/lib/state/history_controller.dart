@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_media_seo_ios/core/error_message.dart';
 import 'package:social_media_seo_ios/models/generation_result.dart';
 import 'package:social_media_seo_ios/state/providers.dart';
+import 'package:social_media_seo_ios/state/settings_controller.dart';
 
 class HistoryState {
   const HistoryState({

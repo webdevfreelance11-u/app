@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_media_seo_ios/core/extensions.dart';
 import 'package:social_media_seo_ios/models/generation_result.dart';
 import 'package:social_media_seo_ios/state/generation_controller.dart';
+import 'package:social_media_seo_ios/state/history_controller.dart';
 import 'package:social_media_seo_ios/state/providers.dart';
 import 'package:social_media_seo_ios/widgets/empty_state.dart';
 import 'package:social_media_seo_ios/widgets/error_banner.dart';
