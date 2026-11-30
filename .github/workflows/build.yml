@@ -145,13 +145,13 @@ jobs:
         working-directory: ios_app
         run: |
           API_URL="${API_BASE_URL:-https://api.example.com/v1}"
-          flutter build ios --release --no-codesign --dart-define="API_BASE_URL=$API_URL"
+          flutter build ios --release --simulator --no-codesign --dart-define="API_BASE_URL=$API_URL"
 
       - name: Package unsigned IPA
         working-directory: ios_app
         run: |
           mkdir -p build/ios/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cp -R build/ios/iphonesimulator/Runner.app build/ios/ipa/Payload/
           cd build/ios/ipa
           zip -qry app.ipa Payload
           ls -lh app.ipa

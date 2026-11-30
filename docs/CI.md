@@ -14,7 +14,7 @@ There are two jobs:
 | Job | Runner | Result artifact |
 | --- | --- | --- |
 | `android` | `ubuntu-latest` | `android-app` — debug APK, unsigned release APK and unsigned AAB |
-| `ios` | `macos-latest` | `ios-app-unsigned` — unsigned IPA |
+| `ios` | `macos-latest` | `ios-app-unsigned` — simulator build packaged as an unsigned IPA |
 
 Artifacts are retained for 14 days. Download them from the workflow run page.
 
@@ -54,17 +54,17 @@ Never commit the decoded files. They are covered by `.gitignore`.
 Because this repository intentionally ships source only:
 
 - **Android:** installs JDK 17, Android SDK Platform 35 and Build Tools 35.0.0, downloads Gradle
-  8.11.1, generates `gradlew` + `gradle-wrapper.jar`, then runs `assembleDebug assembleRelease`.
+  8.11.1, generates `gradlew` + `gradle-wrapper.jar`, then runs `assembleDebug assembleRelease bundleRelease`.
 - **iOS:** installs Flutter, runs `flutter create --platforms=ios .` once to generate the missing
-  Xcode project/storyboards, runs `pod install`, builds with `--no-codesign`, then zips
-  `Runner.app` into an unsigned IPA.
+  Xcode project/storyboards, runs `pod install`, builds the simulator target with
+  `--release --simulator --no-codesign`, then zips `Runner.app` into an unsigned IPA.
 
 ## Signing and distribution
 
 These builds are **unsigned**:
 
 - The Android debug APK installs on a device/emulator with debugging enabled. The release APK is unsigned.
-- The iOS IPA is unsigned and cannot be installed on a real iPhone without signing.
+- The iOS artifact is built for the iOS Simulator and is not installable on a real iPhone; it exists to verify compilation and provide a downloadable build.
 
 For store distribution, add signing:
 
