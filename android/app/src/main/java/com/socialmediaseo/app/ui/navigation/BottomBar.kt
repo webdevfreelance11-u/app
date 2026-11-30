@@ -1,5 +1,11 @@
 package com.socialmediaseo.app.ui.navigation
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -12,11 +18,11 @@ import com.socialmediaseo.app.R
 @Composable
 fun BottomBar(navController: NavController, currentRoute: String?) {
     val items = listOf(
-        NavItem(Screen.Generator, R.string.nav_generator, androidx.compose.material.icons.Icons.Filled.Home),
-        NavItem(Screen.Mixer, R.string.nav_mixer, androidx.compose.material.icons.Icons.Filled.List),
-        NavItem(Screen.History, R.string.nav_history, androidx.compose.material.icons.Icons.Filled.History),
-        NavItem(Screen.Favorites, R.string.nav_favorites, androidx.compose.material.icons.Icons.Filled.Favorite),
-        NavItem(Screen.Settings, R.string.nav_settings, androidx.compose.material.icons.Icons.Filled.Settings)
+        NavItem(Screen.Generator, R.string.nav_generator, Icons.Filled.Home),
+        NavItem(Screen.Mixer, R.string.nav_mixer, Icons.Filled.List),
+        NavItem(Screen.History, R.string.nav_history, Icons.Filled.History),
+        NavItem(Screen.Favorites, R.string.nav_favorites, Icons.Filled.Favorite),
+        NavItem(Screen.Settings, R.string.nav_settings, Icons.Filled.Settings)
     )
 
     NavigationBar {
