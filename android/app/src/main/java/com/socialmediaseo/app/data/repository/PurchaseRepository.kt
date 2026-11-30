@@ -18,10 +18,10 @@ import com.socialmediaseo.app.data.remote.BillingRequest
 import com.socialmediaseo.app.data.remote.EntitlementDto
 import com.socialmediaseo.app.util.Constants
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SharingStarted
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -129,7 +129,7 @@ class PurchaseRepository(
 
     private suspend fun queryDetails(params: QueryProductDetailsParams): List<ProductDetails> =
         suspendCancellableCoroutine { cont ->
-            billing.queryProductDetails(params) { result, list ->
+            billing.queryProductDetailsAsync(params) { result, list ->
                 if (cont.isActive) {
                     cont.resume(
                         if (result.responseCode == BillingClient.BillingResponseCode.OK) list.orEmpty() else emptyList()
@@ -139,9 +139,9 @@ class PurchaseRepository(
         }
 
     private fun toProductInfo(details: ProductDetails): ProductInfo {
-        val subscription = details.subscriptionDetails != null
+        val subscription = details.subscriptionOfferDetails != null
         val price = if (subscription) {
-            details.subscriptionDetails?.offerDetails?.firstOrNull()
+            details.subscriptionOfferDetails?.firstOrNull()
                 ?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice.orEmpty()
         } else {
             details.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
@@ -159,7 +159,7 @@ class PurchaseRepository(
         requireAccount()
         val details = detailsById[productId]
             ?: throw AppError("NOT_FOUND", "This plan is temporarily unavailable. Refresh settings and try again.")
-        val offerToken = details.subscriptionDetails?.offerDetails?.firstOrNull()?.offerToken
+        val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
             .apply { if (!offerToken.isNullOrBlank()) setOfferToken(offerToken) }

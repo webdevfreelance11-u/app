@@ -3,6 +3,8 @@ package com.socialmediaseo.app.data.local
 import androidx.room.TypeConverter
 import com.socialmediaseo.app.data.remote.GenerationResult
 import com.socialmediaseo.app.util.appJson
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import java.util.Calendar
 import java.util.TimeZone
 

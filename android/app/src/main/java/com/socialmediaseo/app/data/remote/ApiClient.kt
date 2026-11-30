@@ -9,6 +9,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
+import kotlinx.serialization.decodeFromString
+import retrofit2.Response as RetrofitResponse
 import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -63,13 +65,13 @@ interface ApiService {
     suspend fun me(): MeResponse
 
     @DELETE("me")
-    suspend fun deleteMe(): Response<Unit>
+    suspend fun deleteMe(): RetrofitResponse<Unit>
 
     @GET("history")
     suspend fun history(@Query("cursor") cursor: String? = null, @Query("limit") limit: Int = 20): HistoryResponse
 
     @DELETE("history/{id}")
-    suspend fun deleteHistory(@Path("id") id: String): Response<Unit>
+    suspend fun deleteHistory(@Path("id") id: String): RetrofitResponse<Unit>
 
     @POST("billing/verify")
     suspend fun verifyBilling(@Body body: BillingRequest): BillingResponse

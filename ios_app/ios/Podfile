@@ -4,7 +4,7 @@
 
 platform :ios, '15.0'
 
-environment['COCOAPODS_DISABLE_STATS'] = 'true'
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
 project 'Runner', {
   'Debug' => :debug,
