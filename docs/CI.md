@@ -13,7 +13,7 @@ There are two jobs:
 
 | Job | Runner | Result artifact |
 | --- | --- | --- |
-| `android` | `ubuntu-latest` | `android-app` — debug APK and unsigned release APK |
+| `android` | `ubuntu-latest` | `android-app` — debug APK, unsigned release APK and unsigned AAB |
 | `ios` | `macos-latest` | `ios-app-unsigned` — unsigned IPA |
 
 Artifacts are retained for 14 days. Download them from the workflow run page.
