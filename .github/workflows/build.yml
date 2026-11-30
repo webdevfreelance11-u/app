@@ -2,6 +2,16 @@ name: Build Android and iOS apps
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - android
+          - ios
   push:
     branches: [main]
     paths:
@@ -29,6 +39,7 @@ env:
 jobs:
   android:
     name: Android (APK + unsigned AAB)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'both' || inputs.platform == 'android' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -110,6 +121,7 @@ jobs:
 
   ios:
     name: iOS (unsigned IPA)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platform == 'both' || inputs.platform == 'ios' }}
     runs-on: macos-latest
     steps:
       - name: Check out source

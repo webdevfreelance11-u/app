@@ -5,7 +5,8 @@ results as workflow artifacts. Nothing is built locally.
 
 ## Triggers
 
-- **Manual:** GitHub repo → **Actions** → **Build Android and iOS apps** → **Run workflow**
+- **Manual:** GitHub repo → **Actions** → **Build Android and iOS apps** → **Run workflow**.
+  Choose `both`, `android`, or `ios` in the **Platform to build** selector.
 - **Automatic:** pushes to `main` that touch `android/`, `ios_app/`, or the workflow itself
 - **Pull requests:** same paths, so PRs get build artifacts too
 
