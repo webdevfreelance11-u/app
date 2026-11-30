@@ -73,15 +73,20 @@ jobs:
         run: |
           API_URL="${API_BASE_URL:-https://api.example.com/v1}"
           python3 - "$API_URL" <<'PY'
-          import pathlib, re, sys
+          import pathlib, sys
           url = sys.argv[1].rstrip('/') + '/'
+          escaped = '\\"' + url.replace('\\', '\\\\').replace('"', '\\"') + '\\"'
           path = pathlib.Path('app/build.gradle.kts')
-          text = path.read_text(encoding='utf-8')
-          pattern = r'(buildConfigField\("String",\s*"API_BASE_URL",\s*")[^"]+("\)\s*)'
-          updated, count = re.subn(pattern, lambda m: m.group(1) + url + m.group(2), text)
+          lines = path.read_text(encoding='utf-8').splitlines()
+          count = 0
+          for i, line in enumerate(lines):
+              if 'buildConfigField("String", "API_BASE_URL"' in line:
+                  indent = line[:len(line) - len(line.lstrip())]
+                  lines[i] = f'{indent}buildConfigField("String", "API_BASE_URL", "{escaped}")'
+                  count += 1
           if count != 1:
               raise SystemExit(f'Expected one API_BASE_URL field, found {count}')
-          path.write_text(updated, encoding='utf-8')
+          path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
           print(f'API_BASE_URL = {url}')
           PY
 
