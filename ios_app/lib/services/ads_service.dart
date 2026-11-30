@@ -60,7 +60,7 @@ class AdsService {
     _interstitialLoading = true;
     InterstitialAd.load(
       adUnitId: _config.interstitialIos,
-      adRequest: const AdRequest(),
+      request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _interstitialLoading = false;
