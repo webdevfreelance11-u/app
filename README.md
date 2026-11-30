@@ -85,6 +85,7 @@ Shared contracts/data:
 │   ├── banned-hashtags.json
 │   ├── platform-rules.json
 │   └── README.md
+├── .github/workflows/        # GitHub Actions: builds Android + iOS artifacts
 ├── docker-compose.yml        # Postgres + backend + optional static admin
 ├── .gitignore
 └── README.md
@@ -214,6 +215,7 @@ See [`admin/README.md`](admin/README.md) and [`docs/ADMIN.md`](docs/ADMIN.md).
 - [Admin guide](docs/ADMIN.md)
 - [Platform rules](docs/PLATFORM_RULES.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [CI builds on GitHub Actions](docs/CI.md)
 - [Testing matrix](docs/TESTING.md)
 - [Privacy policy draft](docs/PRIVACY.md)
 - [Terms draft](docs/TERMS.md)

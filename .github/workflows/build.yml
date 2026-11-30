@@ -1,0 +1,159 @@
+name: Build Android and iOS apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'ios_app/**'
+      - '.github/workflows/build.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'ios_app/**'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Optional repository variable. Example: https://api.example.com/v1
+  # A trailing slash is added automatically for Android.
+  API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+jobs:
+  android:
+    name: Android (APK + AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle 8.11.1
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare google-services.json
+        working-directory: android/app
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            case "$GOOGLE_SERVICES_JSON" in
+              \{*) printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json ;;
+              *)   printf '%s' "$GOOGLE_SERVICES_JSON" | base64 --decode > google-services.json ;;
+            esac
+            echo "Using google-services.json from repository secret."
+          else
+            cp google-services.json.example google-services.json
+            echo "::warning::GOOGLE_SERVICES_JSON secret not set. Using placeholder config; Firebase sign-in will not work in this build."
+          fi
+
+      - name: Inject API base URL
+        working-directory: android
+        run: |
+          API_URL="${API_BASE_URL:-https://api.example.com/v1}"
+          python3 - "$API_URL" <<'PY'
+          import pathlib, re, sys
+          url = sys.argv[1].rstrip('/') + '/'
+          path = pathlib.Path('app/build.gradle.kts')
+          text = path.read_text(encoding='utf-8')
+          pattern = r'(buildConfigField\("String",\s*"API_BASE_URL",\s*")[^"]+("\)\s*)'
+          updated, count = re.subn(pattern, lambda m: m.group(1) + url + m.group(2), text)
+          if count != 1:
+              raise SystemExit(f'Expected one API_BASE_URL field, found {count}')
+          path.write_text(updated, encoding='utf-8')
+          print(f'API_BASE_URL = {url}')
+          PY
+
+      - name: Generate Gradle wrapper and build
+        working-directory: android
+        run: |
+          gradle wrapper --gradle-version 8.11.1 --distribution-type bin
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --stacktrace
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS (unsigned IPA)
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate missing Xcode project files
+        working-directory: ios_app
+        run: flutter create --platforms=ios .
+
+      - name: Prepare GoogleService-Info.plist
+        working-directory: ios_app
+        env:
+          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > ios/Runner/GoogleService-Info.plist
+            echo "Using GoogleService-Info.plist from repository secret."
+          else
+            echo "::warning::GOOGLE_SERVICE_INFO_PLIST secret not set. Firebase sign-in will not work in this build."
+          fi
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios_app/ios
+        run: pod install --repo-update
+
+      - name: Build iOS app
+        working-directory: ios_app
+        run: |
+          API_URL="${API_BASE_URL:-https://api.example.com/v1}"
+          flutter build ios --release --no-codesign --dart-define="API_BASE_URL=$API_URL"
+
+      - name: Package unsigned IPA
+        working-directory: ios_app
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -qry app.ipa Payload
+          ls -lh app.ipa
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-unsigned
+          path: ios_app/build/ios/ipa/app.ipa
+          if-no-files-found: error
+          retention-days: 14
